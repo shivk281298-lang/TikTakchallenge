@@ -1,1 +1,519 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTacTastic Challenge</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(145deg,#a57bff,#7040ee,#5420d9);
+color:white;
+min-height:100vh;
+padding:12px;
+}
+
+.app{
+max-width:450px;
+margin:auto;
+}
+
+.header{
+background:#fff;
+color:#292038;
+border-radius:22px;
+padding:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h2{
+margin:0;
+font-size:23px;
+}
+
+.header p{
+margin:5px 0 0;
+color:#777;
+}
+
+.levelbox{
+margin-top:14px;
+padding:20px;
+border-radius:24px;
+background:linear-gradient(120deg,#7437f5,#914dff);
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 5px 12px #4d20a955;
+}
+
+.levelbox h1{
+margin:0;
+font-size:29px;
+}
+
+.xp{
+margin-top:8px;
+font-size:18px;
+}
+
+.xp span{
+color:#a8ff00;
+}
+
+.mode{
+margin-top:16px;
+display:flex;
+gap:10px;
+}
+
+button{
+border:0;
+cursor:pointer;
+font-weight:bold;
+font-size:15px;
+border-radius:15px;
+padding:14px 10px;
+}
+
+.mode button{
+flex:1;
+background:#e1d3ff;
+color:#5221b9;
+}
+
+.mode button.active{
+background:#fff;
+color:#6227e8;
+box-shadow:0 3px 8px #4110a655;
+}
+
+.boardwrap{
+margin-top:18px;
+background:#b89aff;
+padding:13px;
+border-radius:27px;
+box-shadow:0 6px 12px #4116aa55;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.cell{
+aspect-ratio:1;
+background:linear-gradient(145deg,#fff,#eeeaff);
+border-radius:20px;
+box-shadow:0 5px 0 #7450b9;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:clamp(45px,15vw,75px);
+font-weight:900;
+color:#00d936;
+padding:0;
+}
+
+.cell:active{
+transform:scale(.97);
+}
+
+.cell.x{
+color:#00e95c;
+text-shadow:2px 3px 0 #008a51,0 0 10px #3cff9c;
+}
+
+.cell.o{
+color:#00cdb7;
+text-shadow:2px 3px 0 #007f77,0 0 10px #5bfff0;
+}
+
+.status{
+margin-top:20px;
+background:#ded0ff;
+color:#4015a5;
+padding:17px;
+border-radius:20px;
+text-align:center;
+}
+
+.status h2{
+margin:0 0 8px;
+}
+
+.status p{
+margin:0;
+font-size:16px;
+}
+
+.score{
+margin-top:15px;
+display:flex;
+justify-content:space-around;
+align-items:center;
+background:#dfd2ff;
+color:#4415a7;
+padding:18px;
+border-radius:22px;
+}
+
+.score strong{
+font-size:32px;
+}
+
+.score small{
+display:block;
+font-size:12px;
+margin-top:5px;
+}
+
+.actions{
+display:flex;
+gap:10px;
+margin-top:17px;
+}
+
+.actions button{
+flex:1;
+background:linear-gradient(135deg,#7c3bfa,#5420dd);
+color:white;
+box-shadow:0 4px 0 #4315a5;
+}
+
+.actions button:active{
+transform:translateY(2px);
+box-shadow:0 2px 0 #4315a5;
+}
+
+.share{
+margin-top:15px;
+width:100%;
+background:#fff;
+color:#5921c7;
+}
+
+.footer{
+text-align:center;
+font-size:12px;
+opacity:.8;
+margin:20px 0;
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="header">
+<div>
+<h2>TikTacTastic</h2>
+<p>Challenge your friends!</p>
+</div>
+<div style="font-size:30px">🎮</div>
+</div>
+
+<div class="levelbox">
+<div>
+<h1 id="level">Level 1</h1>
+<div class="xp">💎 <span id="xp">0</span> XP</div>
+</div>
+<div style="font-size:35px">🏆</div>
+</div>
+
+<div class="mode">
+<button id="computerBtn" class="active" onclick="setMode('computer')">🤖 Computer</button>
+<button id="friendBtn" onclick="setMode('friend')">👥 Friend</button>
+</div>
+
+<div class="boardwrap">
+<div class="board" id="board"></div>
+</div>
+
+<div class="status">
+<h2 id="message">Your turn! Play X</h2>
+<p id="submessage">Make 3 in a row to win.</p>
+</div>
+
+<div class="score">
+<div style="text-align:center">
+<strong id="wins">0</strong>
+<small>🏆 WINS</small>
+</div>
+
+<div style="font-size:25px;font-weight:bold">:</div>
+
+<div style="text-align:center">
+<strong id="losses">0</strong>
+<small>😔 LOSSES</small>
+</div>
+
+<div style="text-align:center">
+<strong id="draws">0</strong>
+<small>🤝 DRAWS</small>
+</div>
+</div>
+
+<div class="actions">
+<button onclick="newGame()">🔄 New Game</button>
+<button onclick="nextLevel()">⬆ Next Level</button>
+</div>
+
+<button class="share" onclick="shareGame()">📨 Challenge a Friend</button>
+
+<div class="footer">
+TikTacTastic • Think Fast • Win Big
+</div>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){
+tg.ready();
+tg.expand();
+}
+
+let cells = Array(9).fill("");
+let current = "X";
+let gameOver = false;
+let mode = "computer";
+
+let level = Number(localStorage.getItem("tt_level")) || 1;
+let xp = Number(localStorage.getItem("tt_xp")) || 0;
+let wins = Number(localStorage.getItem("tt_wins")) || 0;
+let losses = Number(localStorage.getItem("tt_losses")) || 0;
+let draws = Number(localStorage.getItem("tt_draws")) || 0;
+
+function save(){
+localStorage.setItem("tt_level",level);
+localStorage.setItem("tt_xp",xp);
+localStorage.setItem("tt_wins",wins);
+localStorage.setItem("tt_losses",losses);
+localStorage.setItem("tt_draws",draws);
+}
+
+function updateUI(){
+document.getElementById("level").textContent="Level "+level;
+document.getElementById("xp").textContent=xp;
+document.getElementById("wins").textContent=wins;
+document.getElementById("losses").textContent=losses;
+document.getElementById("draws").textContent=draws;
+}
+
+function setMode(m){
+mode=m;
+
+document.getElementById("computerBtn").classList.toggle("active",m==="computer");
+document.getElementById("friendBtn").classList.toggle("active",m==="friend");
+
+document.getElementById("submessage").textContent=
+m==="friend"?"Take turns: X and O.":"Make 3 in a row to win.";
+
+newGame();
+}
+
+function render(){
+const board=document.getElementById("board");
+board.innerHTML="";
+
+cells.forEach((v,i)=>{
+const b=document.createElement("button");
+b.className="cell "+(v==="X"?"x":v==="O"?"o":"");
+b.textContent=v;
+b.onclick=()=>play(i);
+board.appendChild(b);
+});
+}
+
+function checkWinner(b){
+const lines=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+for(let line of lines){
+if(b[line[0]] &&
+b[line[0]]===b[line[1]] &&
+b[line[1]]===b[line[2]]){
+return b[line[0]];
+}
+}
+
+if(b.every(v=>v!==""))return "draw";
+return null;
+}
+
+function play(i){
+if(gameOver || cells[i])return;
+
+cells[i]=current;
+render();
+
+let result=checkWinner(cells);
+
+if(result){
+finish(result);
+return;
+}
+
+current=current==="X"?"O":"X";
+
+document.getElementById("message").textContent=
+current==="X"?"Your turn! Play X":"O's turn!";
+
+if(mode==="computer" && current==="O"){
+setTimeout(computerMove,350);
+}
+}
+
+function computerMove(){
+if(gameOver)return;
+
+let best=-Infinity;
+let move=-1;
+
+for(let i=0;i<9;i++){
+if(cells[i]===""){
+cells[i]="O";
+let score=minimax(cells,0,false);
+cells[i]="";
+
+if(score>best){
+best=score;
+move=i;
+}
+}
+}
+
+if(move>=0){
+cells[move]="O";
+render();
+
+let result=checkWinner(cells);
+
+if(result){
+finish(result);
+return;
+}
+
+current="X";
+document.getElementById("message").textContent="Your turn! Play X";
+}
+}
+
+function minimax(b,depth,isMax){
+let result=checkWinner(b);
+
+if(result==="O")return 10-depth;
+if(result==="X")return depth-10;
+if(result==="draw")return 0;
+
+if(isMax){
+let best=-Infinity;
+
+for(let i=0;i<9;i++){
+if(b[i]===""){
+b[i]="O";
+best=Math.max(best,minimax(b,depth+1,false));
+b[i]="";
+}
+}
+return best;
+}else{
+let best=Infinity;
+
+for(let i=0;i<9;i++){
+if(b[i]===""){
+b[i]="X";
+best=Math.min(best,minimax(b,depth+1,true));
+b[i]="";
+}
+}
+return best;
+}
+}
+
+function finish(result){
+gameOver=true;
+
+if(result==="X"){
+document.getElementById("message").textContent="🎉 You Win!";
+xp+=50;
+wins++;
+document.getElementById("submessage").textContent="+50 XP earned!";
+}else if(result==="O"){
+document.getElementById("message").textContent=
+mode==="computer"?"🤖 Computer Wins!":"O Wins!";
+losses++;
+document.getElementById("submessage").textContent="Try again!";
+}else{
+document.getElementById("message").textContent="🤝 It's a Draw!";
+draws++;
+document.getElementById("submessage").textContent="Good game!";
+}
+
+save();
+updateUI();
+}
+
+function newGame(){
+cells=Array(9).fill("");
+current="X";
+gameOver=false;
+render();
+
+document.getElementById("message").textContent="Your turn! Play X";
+}
+
+function nextLevel(){
+if(wins<level){
+document.getElementById("message").textContent=
+"Win first to unlock next level!";
+return;
+}
+
+level++;
+save();
+updateUI();
+newGame();
+
+document.getElementById("message").textContent=
+"🚀 Level "+level+" Unlocked!";
+}
+
+function shareGame(){
+let url=location.href;
+
+if(tg && tg.initDataUnsafe?.user){
+url+="?startapp=challenge";
+}
+
+if(navigator.share){
+navigator.share({
+title:"TikTacTastic Challenge",
+text:"Challenge me in Tic Tac Toe!",
+url:url
+});
+}else{
+prompt("Copy and share this game link:",url);
+}
+}
+
+updateUI();
+render();
+</script>
+</body>
+</html>
