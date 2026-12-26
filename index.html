@@ -8,9 +8,11 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
+<!-- Monetag SDK -->
 <script src="//libtl.com/sdk.js"
 data-zone="12575562"
 data-sdk="show_12575562"></script>
+
 <style>
 *{box-sizing:border-box}
 
@@ -212,7 +214,6 @@ font-size:12px;
 opacity:.8;
 margin:20px 0;
 }
-
 </style>
 </head>
 
@@ -269,7 +270,7 @@ margin:20px 0;
 </div>
 
 <div class="actions">
-<button onclick="newGame()">🔄 New Game</button>
+<button onclick="newGameWithAd()">🔄 New Game</button>
 <button onclick="nextLevel()">⬆ Next Level</button>
 </div>
 
@@ -283,6 +284,7 @@ TikTacTastic • Think Fast • Win Big
 
 <script>
 const tg = window.Telegram?.WebApp;
+
 if(tg){
 tg.ready();
 tg.expand();
@@ -479,6 +481,31 @@ gameOver=false;
 render();
 
 document.getElementById("message").textContent="Your turn! Play X";
+}
+
+// Monetag Rewarded Popup
+async function newGameWithAd(){
+
+newGame();
+
+try{
+
+if(typeof window.show_12575562 === "function"){
+
+await window.show_12575562('pop');
+
+}else{
+
+console.log("Monetag SDK not loaded");
+
+}
+
+}catch(e){
+
+console.log("Monetag ad error:",e);
+
+}
+
 }
 
 function nextLevel(){
